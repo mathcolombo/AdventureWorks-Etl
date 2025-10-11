@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS factvendas;
+DROP TABLE IF EXISTS dimvendedor;
+DROP TABLE IF EXISTS dimlocalizacao;
+DROP TABLE IF EXISTS dimproduto;
+DROP TABLE IF EXISTS dimcliente;
+DROP TABLE IF EXISTS dimtempo;
