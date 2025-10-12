@@ -1,52 +1,57 @@
-## Objetivo
+### **Descrição do Projeto**
 
-Este projeto visa exercitar e aplicar os seguintes conceitos:
-
-* Construção de **ETL (Extract, Transform, Load)**
-* **Storytelling** com dados
-* **Modelagem de Dados**
-* **Reconhecimento de padrões**
+Este projeto de **ETL (Extração, Transformação e Carga)** foi desenvolvido para construir um **Data Warehouse** multi-dimensional. O objetivo é transformar os dados de vendas de uma base de dados transacional, a **AdventureWorks**, em um formato otimizado para análise e relatórios de negócio.
 
 ---
 
-## Enunciado
+### **1. Proposta de Solução 🌟**
 
-O objetivo é criar um **modelo de dados multi-dimensional** para a construção de um **Data Warehouse**, utilizando o conjunto de dados do **AdventureWorks**. O projeto deve seguir os seguintes passos:
+Para este projeto, focamos no domínio de **Vendas**, um dos domínios mais ricos da base de dados AdventureWorks. A solução é baseada em um modelo dimensional **esquema estrela**, que é simples e eficiente para análise.
 
-* Criar o banco de dados do AdventureWorks (OLTP).
-* Avaliar o modelo de dados disponível.
-* Elaborar **10 indicadores (métricas/KPIs)**.
-* Propor um **modelo multi-dimensional**.
-* Construir um ou mais scripts **ETL em Python** para popular o Data Warehouse.
-* Criar um **dashboard** com os indicadores propostos.
-* Utilizar o banco de dados **PostgreSQL** como Data Warehouse.
-
-O trabalho será realizado em grupos de no máximo 4 estudantes.
+* **Tabela de Fatos (`factvendas`)**: A tabela principal. Armazena métricas quantitativas de vendas (quantidade, preço, valor total) e chaves estrangeiras que se conectam a diversas tabelas de dimensão.
+* **Tabelas de Dimensão**: Fornecem o contexto para as vendas, respondendo a perguntas de negócio como *quem*, *o quê*, *quando* e *onde*. Incluem:
+    * ⏰ **Tempo:** Para analisar vendas por dia, mês e ano.
+    * 🧑‍🤝‍🧑 **Cliente:** Para entender o desempenho por cliente.
+    * 📦 **Produto:** Para avaliar o desempenho de cada produto.
+    * 🗺️ **Localização:** Para visualizar vendas por cidade, estado e país (incluindo as localizações de fatura e entrega).
+    * 🤝 **Vendedor:** Para avaliar as vendas por cada membro da equipa.
 
 ---
 
-### Atividades
+### **2. Tecnologias Utilizadas 🛠️**
 
-* Avaliar o modelo de dados disponível.
-* Elaborar 10 indicadores (métricas/KPIs).
-* Propor um modelo multi-dimensional.
-* Construir um ETL em Python para popular o Data Warehouse.
-* Criar um repositório no **GitHub** para armazenar o projeto de ETL.
-* Escrever um artigo no padrão Unisales, contendo:
-    * **Introdução**
-    * **Desenvolvimento**, que deve incluir:
-        * Modelo multi-dimensional proposto.
-        * Dicionário de dados para o modelo multi-dimensional.
-        * Descrição do ETL.
-        * Link para o projeto de ETL no GitHub.
-        * SQL que implementa os indicadores.
-    * **Considerações Finais**
+* **Fonte de Dados (OLTP):** Microsoft SQL Server (base de dados de exemplo AdventureWorks2019).
+* **Destino (Data Warehouse):** PostgreSQL.
+* **Pipeline de ETL:** Python, com as bibliotecas `pandas` e `SQLAlchemy`.
 
 ---
 
-### Referências
+### **3. O Processo de ETL ⚙️**
 
-* [AdventureWorks](https://learn.microsoft.com/pt-br/sql/samples/adventureworks-install-configure?view=sql-server-ver17&tabs=ssms)
-* [Modelo de dados AdventureWorks](https://learn.microsoft.com/pt-br/sql/samples/adventureworks-install-configure?view=sql-server-ver17&tabs=ssms)
-* [Modelo Multi-Dimensional](https://learn.microsoft.com/pt-br/sql/samples/adventureworks-install-configure?view=sql-server-ver17&tabs=ssms)
-* [Guia de Elaboração Unisales](https://unisales.br/wp-content/uploads/2024/07/NOVO-GUIA-DE-ELABORACAO-E-NORMALIZACAO-DE-TRABALHOS-ACADEMICOS-E-DE-PESQUISA-29.05.pdf)
+O pipeline de dados foi desenhado para ser robusto e eficiente, seguindo as três fases do processo ETL.
+
+#### **Extração (Extract) 📥**
+Nesta fase, os dados brutos de clientes, produtos, localizações e vendas são extraídos diretamente das tabelas do AdventureWorks usando consultas SQL em Python.
+
+#### **Transformação (Transform) 🔬**
+Os dados brutos são limpos e preparados para o Data Warehouse. O `pandas` é utilizado para padronizar nomes de colunas, calcular métricas de negócio (como o custo total do produto) e gerar a tabela de dimensão de tempo.
+
+#### **Carga (Load) 📦**
+Os dados transformados são carregados nas tabelas de dimensão e de fatos do PostgreSQL. A ordem de carga é crucial: as dimensões são populadas primeiro para que a tabela de fatos possa carregar as chaves estrangeiras corretamente, garantindo a integridade do modelo.
+
+---
+
+### **4. Indicadores de Desempenho (KPIs) 📈**
+
+O Data Warehouse permite a análise de 10 indicadores de negócio essenciais, calculados com base nas tabelas populadas. Esses KPIs permitem monitorizar o desempenho das vendas e extrair insights valiosos.
+
+1. **Receita Total:** A soma de todas as vendas realizadas.
+2. **Quantidade Total de Produtos Vendidos:** O volume total de itens comercializados.
+3. **Número Total de Transações de Venda:** A contagem de vendas únicas.
+4. **Ticket Médio por Venda:** A receita total dividida pelo número de transações.
+5. **Margem de Lucro Bruta:** A receita menos o custo dos produtos vendidos.
+6. **Vendas por Região:** Receita agregada por país, estado ou cidade.
+7. **Vendas por Categoria de Produto:** Receita por categoria de produto.
+8. **Crescimento de Vendas (Mês a Mês):** Comparação da receita do mês atual com o mês anterior.
+9. **Cliente com Maior Receita:** Identificação do cliente que mais gerou receita.
+10. **Produto Mais Vendido:** Identificação do produto com a maior quantidade de vendas.

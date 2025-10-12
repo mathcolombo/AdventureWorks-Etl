@@ -11,8 +11,10 @@ from config import get_dw_engine
 
 def load_data_to_dw(df: pd.DataFrame, table_name: str, if_exists_option='append'):
     print(f"Carregando dados para a tabela '{table_name}'...")
+
     dw_engine = get_dw_engine()
     df.to_sql(table_name, dw_engine, if_exists=if_exists_option, index=False)
+    
     print(f"Dados da tabela '{table_name}' carregados com sucesso!")
 
 def run_full_etl():

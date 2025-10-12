@@ -89,7 +89,7 @@ SELECT
     nomemes,
     receita_mensal,
     receita_mes_anterior,
-    ((receita_mensal - receita_mes_anterior) / receita_mes_anterior) * 100 AS crescimento_percentual
+    ((receita_mensal - receita_mes_anterior) / NULLIF(receita_mes_anterior, 0)) * 100 AS crescimento_percentual
 FROM
     receita_com_anterior
 ORDER BY

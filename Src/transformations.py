@@ -3,7 +3,9 @@ from config import get_adventure_works_engine
 
 def transform_dim_cliente():
     print("Extraindo e transformando dados para dimcliente...")
+
     aw_engine = get_adventure_works_engine()
+
     query = """
     SELECT DISTINCT
         c.CustomerID AS cliente_id,
@@ -17,17 +19,21 @@ def transform_dim_cliente():
     LEFT JOIN Person.EmailAddress AS ea ON c.PersonID = ea.BusinessEntityID
     LEFT JOIN Person.PersonPhone AS pp ON c.PersonID = pp.BusinessEntityID;
     """
+
     df_cliente = pd.read_sql(query, aw_engine)
     df_cliente['nomecompleto'] = df_cliente['FirstName'] + ' ' + df_cliente['LastName']
     df_dim_cliente = df_cliente[[
         'cliente_id', 'nomecompleto', 'email', 'telefone', 'tipopessoa'
     ]]
+
     print("Transformação de dimcliente concluída.")
     return df_dim_cliente
 
 def transform_dim_produto():
     print("Extraindo e transformando dados para dimproduto...")
+
     aw_engine = get_adventure_works_engine()
+
     query = """
     SELECT DISTINCT
         p.ProductID AS produto_id,
@@ -40,14 +46,18 @@ def transform_dim_produto():
     LEFT JOIN Production.ProductSubcategory AS psc ON p.ProductSubcategoryID = psc.ProductSubcategoryID
     LEFT JOIN Production.ProductCategory AS pc ON psc.ProductCategoryID = pc.ProductCategoryID;
     """
+
     df_produto = pd.read_sql(query, aw_engine)
     df_dim_produto = df_produto[['produto_id', 'nome', 'numero', 'cor', 'subcategoria', 'categoria']]
+
     print("Transformação de dimproduto concluída.")
     return df_dim_produto
 
 def transform_dim_localizacao():
     print("Extraindo e transformando dados para dimlocalizacao...")
+
     aw_engine = get_adventure_works_engine()
+
     query = """
     SELECT DISTINCT
         a.AddressID AS localizacao_id,
@@ -58,14 +68,18 @@ def transform_dim_localizacao():
     FROM Person.Address AS a
     JOIN Person.StateProvince AS sp ON a.StateProvinceID = sp.StateProvinceID;
     """
+
     df_localizacao = pd.read_sql(query, aw_engine)
     df_dim_localizacao = df_localizacao[['localizacao_id', 'codigopaisregiao', 'provinciaestado', 'cidade', 'codigopostal']]
+
     print("Transformação de dimlocalizacao concluída.")
     return df_dim_localizacao
 
 def transform_dim_vendedor():
     print("Extraindo e transformando dados para dimvendedor...")
+
     aw_engine = get_adventure_works_engine()
+
     query = """
     SELECT DISTINCT
         sp.BusinessEntityID AS vendedor_id,
@@ -77,9 +91,11 @@ def transform_dim_vendedor():
     JOIN HumanResources.Employee AS e ON sp.BusinessEntityID = e.BusinessEntityID
     JOIN Person.Person AS p ON e.BusinessEntityID = p.BusinessEntityID;
     """
+
     df_vendedor = pd.read_sql(query, aw_engine)
     df_vendedor['nomecompleto'] = df_vendedor['FirstName'] + ' ' + df_vendedor['LastName']
     df_dim_vendedor = df_vendedor[['vendedor_id', 'nomecompleto', 'cargo', 'genero']]
+
     print("Transformação de dimvendedor concluída.")
     return df_dim_vendedor
 
@@ -89,6 +105,7 @@ def transform_dim_tempo():
     start_date = '2011-01-01'
     end_date = '2025-12-31'
     dates = pd.date_range(start=start_date, end=end_date)
+
     df_tempo = pd.DataFrame(dates, columns=['data'])
     df_tempo['tempo_id'] = df_tempo['data'].dt.strftime('%Y%m%d').astype(int)
     df_tempo['ano'] = df_tempo['data'].dt.year
@@ -99,12 +116,15 @@ def transform_dim_tempo():
     df_tempo['diasemana'] = df_tempo['data'].dt.dayofweek + 1
     df_tempo['nomediasemana'] = df_tempo['data'].dt.strftime('%A')
     df_tempo['fimsemana'] = df_tempo['diasemana'].isin([6, 7])
+
     print("Geração de dimtempo concluída.")
     return df_tempo
 
 def transform_fact_vendas():
     print("Extraindo e transformando dados para factvendas...")
+
     aw_engine = get_adventure_works_engine()
+
     query = """
     SELECT
         soh.OrderDate,
@@ -123,6 +143,7 @@ def transform_fact_vendas():
     JOIN Person.Address AS sa ON soh.ShipToAddressID = sa.AddressID
     WHERE soh.OrderDate IS NOT NULL
     """
+    
     df_vendas = pd.read_sql(query, aw_engine)
     df_vendas['custototalproduto'] = (df_vendas['precounitario'] * (1 - df_vendas['desconto'])) * df_vendas['quantidadevendida']
     df_vendas['tempo_id'] = pd.to_datetime(df_vendas['OrderDate']).dt.strftime('%Y%m%d').astype(int)
